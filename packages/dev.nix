@@ -1,9 +1,11 @@
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
-  home.packages = with pkgs; [
+  # Off on machines where VS Code comes from the distro (e.g. apt on Debian)
+  options.dev.vscode.enable = lib.mkEnableOption "VS Code from nixpkgs" // { default = true; };
+
+  config.home.packages = lib.optional config.dev.vscode.enable pkgs.vscode ++ (with pkgs; [
     docker-compose # Multi-container Docker orchestration
-    vscode         # Visual Studio Code editor
     gcc            # GNU C/C++ compiler
     gnumake        # Build automation tool
     pkg-config     # Library compile/link flag helper
@@ -14,5 +16,5 @@
     dbeaver-bin    # Universal database GUI client
     postgresql     # PostgreSQL client tools (psql)
     mistral-vibe   # Mistral AI client
-  ];
+  ]);
 }

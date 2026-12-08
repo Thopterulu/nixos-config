@@ -12,5 +12,14 @@
         "statusBar.debuggingForeground": "#FBFBFE",
         "statusBar.noFolderBackground": "#2E2267",
         "statusBar.noFolderForeground": "#FBFBFE"
-    }
+    },
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true
+    },
+    "hide-files.files": []
 }

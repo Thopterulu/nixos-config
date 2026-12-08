@@ -18,9 +18,19 @@
     nur.url = "github:nix-community/NUR";
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
+    # Work machine (non-NixOS): GPU wrappers for kitty, and sofka
+    nixgl = {
+      url = "github:nix-community/nixGL";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    sofka = {
+      url = "github:nklmilojevic/sofka";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, nixvim, nur, nix-index-database, lanzaboote, ... }:
+  outputs = { self, nixpkgs, home-manager, nixvim, nur, nix-index-database, lanzaboote, nixgl, sofka, ... }:
     let
       # Patch hyprshell so the launcher's Ctrl+1..9 fire on French AZERTY,
       # where the unshifted top row produces ampersand/eacute/... not _1.._9.
@@ -31,6 +41,17 @@
       };
       overlays = [ nur.overlays.default hyprshellAzertyOverlay ];
     in {
+    # Work machine (Debian + KDE) — packages only, no desktop dotfiles
+    homeConfigurations.blop = home-manager.lib.homeManagerConfiguration {
+      pkgs = import nixpkgs {
+        system = "x86_64-linux";
+        inherit overlays;
+        config.allowUnfree = true; # vscode, terraform
+      };
+      modules = [ ./hosts/work-debian.nix ];
+      extraSpecialArgs = { inherit nixgl sofka; };
+    };
+
     # Standalone Home Manager — works on any Linux with Nix
     homeConfigurations.thopter = home-manager.lib.homeManagerConfiguration {
       pkgs = import nixpkgs { system = "x86_64-linux"; inherit overlays; };
