@@ -20,6 +20,10 @@ This is the architectural decision that drives everything; understand it before 
 - `home-personal.nix` is the "gaming + entertainment" tier (Discord, Steam-adjacent tools, kdenlive, Tor…). Both `nixosConfigurations` pull it in via the home-manager module wired up in `flake.nix`.
 - `configs/configuration.nix` is the shared NixOS base. `configuration-desktop.nix` and `configuration-laptop.nix` import it and add hardware-specific bits.
 
+A fourth output, `homeConfigurations.blop` (`hosts/work-debian.nix`), is a standalone Home Manager profile for a Debian + KDE work machine. It imports only `packages/{cli,dev,devops}.nix` and `configs/nixvim.nix` (no Hyprland/waybar dotfiles), plus host-only bits: nixGL-wrapped kitty (`targets.genericLinux.nixGL`), rofi, and `dotfiles/kitty`. VS Code is excluded there via `dev.vscode.enable = false` (installed from apt). Switch with `nix run home-manager -- switch --flake .#blop -b backup`; packages must not also be installed with `nix profile add`, or the switch fails with a file conflict.
+
+Git and zsh/fzf/zoxide basics are shared by both profiles via `configs/git.nix` and `configs/shell.nix`; each profile adds its own plugins/aliases (lists merge). Private per-machine bits stay out of the repo: git identity in `~/.config/git/local` (included by `blop`), and work shell functions/hosts in `~/.config/zsh/local.zsh` (sourced if present). Never move those into tracked files.
+
 Package lists live under `packages/` and are imported by the appropriate home file — they're plain home-manager modules, not standalone derivations.
 
 ## Common commands

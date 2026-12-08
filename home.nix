@@ -10,6 +10,8 @@
   imports = [
     ./configs/firefox.nix
     ./configs/nixvim.nix
+    ./configs/git.nix
+    ./configs/shell.nix
     ./packages/cli.nix
     ./packages/dev.nix
     ./packages/devops.nix
@@ -121,80 +123,30 @@
   };
 
 
-  programs.git = {
-    enable = true;
-    settings = {
-      user = {
-        name = "thopterulu";
-        email = "guillaume.kergueris@gmail.com";
-      };
-      pull = {
-        rebase = true;
-        ff = "only";
-      };
-      core = {
-        pager = "delta";
-      };
-      interactive = {
-        diffFilter = "delta --color-only";
-      };
-      delta = {
-        navigate = true;
-        dark = true;
-      };
-      merge = {
-        conflictStyle = "zdiff3";
-      };
+  # Shared git settings: configs/git.nix
+  programs.git.settings = {
+    user = {
+      name = "thopterulu";
+      email = "guillaume.kergueris@gmail.com";
     };
+    pull.ff = "only";
   };
 
+  # Shared zsh/fzf/zoxide: configs/shell.nix
   programs.zsh = {
-    enable = true;
-    enableCompletion = true;
-    autosuggestion.enable = true;
-    syntaxHighlighting.enable = true;
-
-    oh-my-zsh = {
-      enable = true;
-      theme = "agnoster";
-      plugins = [
-        "git"
-        "sudo"
-        "docker"
-        "kubectl"
-        "npm"
-        "colored-man-pages"
-      ];
-    };
+    oh-my-zsh.plugins = [ "sudo" "docker" "npm" "colored-man-pages" ];
 
     shellAliases = {
       ll = "eza -la";
       ls = "eza";
-      cat = "bat";
-      cd = "z";
     };
 
-    # Init scripts
     initContent = ''
-      zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
-
       # Auto-mount Google Drive on shell startup
       #if [ ! -d "$HOME/GoogleDrive" ] || ! mountpoint -q "$HOME/GoogleDrive" 2>/dev/null; then
       #  "$HOME/.local/bin/mount-gdrive" 2>/dev/null &
       #fi
     '';
-  };
-
-  # FZF - recherche floue (Ctrl+R pour historique)
-  programs.fzf = {
-    enable = true;
-    enableZshIntegration = true;
-  };
-
-  # Zoxide - cd intelligent
-  programs.zoxide = {
-    enable = true;
-    enableZshIntegration = true;
   };
 
   # MIME type associations (default applications)

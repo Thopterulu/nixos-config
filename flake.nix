@@ -49,7 +49,7 @@
         config.allowUnfree = true; # vscode, terraform
       };
       modules = [ ./hosts/work-debian.nix ];
-      extraSpecialArgs = { inherit nixgl sofka; };
+      extraSpecialArgs = { inherit nixvim nixgl sofka; };
     };
 
     # Standalone Home Manager — works on any Linux with Nix
