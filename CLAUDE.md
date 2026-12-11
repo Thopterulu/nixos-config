@@ -59,7 +59,8 @@ When adding a new `.nix` file, **`git add` it (even as `--intent-to-add`) before
 ## Other things worth knowing
 
 - **Terminal is `ghostty`** (window class `com.mitchellh.ghostty`). `kitty` was removed; the waybar temperature widget and Hyprland's `swallow_regex` reference ghostty now.
-- **Hyprland** is the compositor; greetd + tuigreet is the display manager. X11 is kept enabled only for XWayland.
+- **Hyprland** is the compositor; greetd + tuigreet is the display manager. X11 is kept enabled only for XWayland. tuigreet's session menu (F3) is fed from `services.displayManager.sessionData.desktops`, so anything that should appear there must register in `services.displayManager.sessionPackages` (with `passthru.providedSessions`).
+- **"Windows (reboot)" is a tuigreet session**, not a bootloader entry (`configuration-desktop.nix`): tuigreet's power menu only accepts a shutdown and a reboot command, so the Windows chainload is exposed as a fake session that runs `boot-windows` (EFI `BootNext` + reboot) under a `NOPASSWD` sudo rule scoped to that one script. Windows must keep booting from the firmware, never through systemd-boot.
 - **Locale and keyboard are French**: `fr_FR.UTF-8`, `xkb.layout = "fr"`, `caps:escape`.
 - **AppArmor + OpenSnitch** are already enabled in `configuration.nix`. Docker (with `docker_29`) is also a system service.
 - **Laptop overrides** in `configuration-laptop.nix` use `lib.mkForce` to strip Nvidia entirely and swap the `extraGroups` list — preserve this pattern when adding user-group changes.

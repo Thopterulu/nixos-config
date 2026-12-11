@@ -78,11 +78,21 @@
 
 
   # greetd display manager with tuigreet (TUI greeter)
+  #
+  # --sessions points tuigreet at the aggregated session directory that
+  # services.displayManager builds from sessionPackages, so the F3 session menu
+  # lists whatever the host actually provides (Hyprland, Hyprland-uwsm, the
+  # Steam gamescope session, and on the desktop the "Windows (reboot)" entry
+  # from configuration-desktop.nix). tuigreet's default session paths are
+  # /usr/share/{x,wayland}-sessions, which never exist on NixOS — without this
+  # the menu is empty and only --cmd is reachable.
+  services.displayManager.enable = true;
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd start-hyprland";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd start-hyprland"
+          + " --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
         user = "greeter";
       };
     };
