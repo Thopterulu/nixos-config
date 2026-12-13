@@ -24,14 +24,20 @@
 
   # lazygit (the module installs the package too). It ignores git's core.pager,
   # hence the explicit delta invocation: --paging=never because lazygit does its
-  # own scrolling, and --dark to match the delta block above.
+  # own scrolling, and --dark to match the delta block above. Schema is the
+  # post-0.56 one (git.diffRenderers, not git.paging) — lazygit migrates the old
+  # keys at startup and then fails to write the result back, since home-manager
+  # makes the file a read-only store symlink.
   programs.lazygit = {
     enable = true;
     settings = {
-      git.paging = {
-        colorArg = "always";
-        pager = "delta --dark --paging=never";
-      };
+      git.diffRenderers = [
+        {
+          type = "stdinFilter";   # delta reads a diff on stdin
+          command = "delta --dark --paging=never";
+          colorArg = "always";
+        }
+      ];
     };
   };
 }
