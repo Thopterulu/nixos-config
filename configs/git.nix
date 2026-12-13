@@ -21,4 +21,17 @@
       };
     };
   };
+
+  # lazygit (the module installs the package too). It ignores git's core.pager,
+  # hence the explicit delta invocation: --paging=never because lazygit does its
+  # own scrolling, and --dark to match the delta block above.
+  programs.lazygit = {
+    enable = true;
+    settings = {
+      git.paging = {
+        colorArg = "always";
+        pager = "delta --dark --paging=never";
+      };
+    };
+  };
 }
