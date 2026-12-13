@@ -1,0 +1,7 @@
+# termshark drives tshark, which shells out to dumpcap for live capture.
+# nixpkgs' termshark wrapper *appends* wireshark-cli to PATH, so on NixOS the
+# setcap wrapper from `programs.wireshark.enable` (/run/wrappers/bin, earlier in
+# PATH) already wins the lookup. Pinned explicitly anyway so capture never
+# silently falls back to the store binary, which has no cap_net_raw.
+[main]
+dumpcap = "/run/wrappers/bin/dumpcap"

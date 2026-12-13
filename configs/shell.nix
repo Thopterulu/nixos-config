@@ -44,4 +44,12 @@
     enable = true;
     enableZshIntegration = true;
   };
+
+  # zoxide's "doctor" fires whenever __zoxide_hook is missing from
+  # chpwd_functions. Shells that replay a dump of functions + aliases instead of
+  # re-running .zshrc (Claude Code's shell snapshot, for one) restore `cd=z`
+  # without the chpwd hook, so every `cd` there prints a bogus "possible
+  # configuration issue". Interactive shells do register the hook, so silence it.
+  # Lands in ~/.zshenv via hm-session-vars, i.e. in non-interactive shells too.
+  home.sessionVariables._ZO_DOCTOR = "0";
 }

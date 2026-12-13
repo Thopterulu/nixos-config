@@ -27,5 +27,6 @@
     just           # Command runner (Makefile alternative)
     rfc            # RFC document reader
     openssl        # Cryptography toolkit
+    dnsutils       # DNS lookup tools (dig, nslookup, host)
   ];
 }

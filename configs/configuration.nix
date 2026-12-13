@@ -173,7 +173,7 @@
   users.users.thopter = {
     shell = pkgs.zsh;
     isNormalUser = true;
-    extraGroups = [ "wheel" "audio" "docker" "input" "realtime" ]; # Enable 'sudo' for the user + realtime audio
+    extraGroups = [ "wheel" "audio" "docker" "input" "realtime" "wireshark" ]; # Enable 'sudo' for the user + realtime audio + packet capture
     packages = with pkgs; [
       tree
     ];
@@ -182,6 +182,10 @@
   programs.firefox.enable = true;
   programs.fuse.userAllowOther = true;
   programs.i3lock.enable = true;
+  # Packet capture without root: creates the 'wireshark' group and a setcap
+  # wrapper for dumpcap (cap_net_raw,cap_net_admin). Defaults to wireshark-cli,
+  # i.e. tshark/dumpcap only — the GTK app is not pulled in.
+  programs.wireshark.enable = true;
   programs.zsh.enable = true;
   programs.dconf.enable = true;
   # nix-index-database wires up `nix-index` + `comma` and sets

@@ -23,7 +23,7 @@
   services.libinput.enable = true;
 
   # Add networkmanager group for WiFi
-  users.users.thopter.extraGroups = lib.mkForce [ "wheel" "audio" "docker" "networkmanager" ];
+  users.users.thopter.extraGroups = lib.mkForce [ "wheel" "audio" "docker" "networkmanager" "wireshark" ];
 
   # Add laptop-specific packages
   environment.systemPackages = with pkgs; [
