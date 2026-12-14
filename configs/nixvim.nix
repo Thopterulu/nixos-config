@@ -29,7 +29,6 @@
 
     plugins = {
       lualine.enable = true;
-      supermaven.enable = true;
       ccc = {
         enable = true;
         settings = {
@@ -58,6 +57,7 @@
       };
       web-devicons.enable = true;
       diffview.enable = true;
+      helm.enable = true;  # helm filetype detection (for helm_ls)
 
       treesitter = {
         enable = true;
@@ -71,6 +71,11 @@
           ensure_installed = [
             "bash"
             "c"
+            "dockerfile"
+            "hcl"
+            "helm"
+            "terraform"
+            "toml"
             "go"
             "html"
             "javascript"
@@ -94,6 +99,32 @@
           nil_ls.enable = true; # Nix LSP
           pyright.enable = true;  # Python
           gopls.enable = true;  # golang
+          ruff.enable = true;  # Python lint/format (complements pyright)
+          rust_analyzer = {
+            enable = true;  # Rust
+            installCargo = true;
+            installRustc = true;
+          };
+          bashls.enable = true;  # Bash/sh
+          yamlls.enable = true;  # YAML (k8s, compose, CI…)
+          helm_ls.enable = true;  # Helm charts
+          jsonls.enable = true;  # JSON
+          dockerls.enable = true;  # Dockerfile
+          docker_compose_language_service.enable = true;  # docker-compose.yml
+          terraformls.enable = true;  # Terraform
+          clangd.enable = true;  # C/C++
+          lua_ls.enable = true;  # Lua
+        };
+        keymaps = {
+          lspBuf = {
+            gd = "definition";
+            gD = "declaration";
+            gi = "implementation";
+            gr = "references";
+            K = "hover";
+            "<leader>rn" = "rename";
+            "<leader>ca" = "code_action";
+          };
         };
       };
       neogit = {
@@ -133,9 +164,28 @@
           };
         };
       };
+      luasnip.enable = true;
       cmp = {
         enable = true;
         autoEnableSources = true;
+        settings = {
+          sources = [
+            { name = "nvim_lsp"; }
+            { name = "luasnip"; }
+            { name = "path"; }
+            { name = "buffer"; }
+          ];
+          snippet.expand = "function(args) require('luasnip').lsp_expand(args.body) end";
+          mapping = {
+            "<C-Space>" = "cmp.mapping.complete()";
+            "<C-e>" = "cmp.mapping.abort()";
+            "<CR>" = "cmp.mapping.confirm({ select = false })";
+            "<Tab>" = "cmp.mapping(cmp.mapping.select_next_item(), {'i', 's'})";
+            "<S-Tab>" = "cmp.mapping(cmp.mapping.select_prev_item(), {'i', 's'})";
+            "<C-d>" = "cmp.mapping.scroll_docs(4)";
+            "<C-u>" = "cmp.mapping.scroll_docs(-4)";
+          };
+        };
       };
     };
   };
