@@ -97,7 +97,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hm-backup";
-            home-manager.users.thopter = { imports = [ ./home.nix ./home-personal.nix ]; };
+            home-manager.users.thopter = { imports = [ ./home.nix ./home-laptop.nix ]; };
             home-manager.extraSpecialArgs = { inherit nixvim; };
           }
         ];

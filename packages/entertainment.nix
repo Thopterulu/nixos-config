@@ -2,7 +2,6 @@
 
 {
   home.packages = with pkgs; [
-    discord              # Voice/text chat
     mixxx                # DJ mixing software
     scdl                 # SoundCloud track downloader
     davinci-resolve      # Professional video editor

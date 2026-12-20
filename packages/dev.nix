@@ -6,6 +6,7 @@
 
   config.home.packages = lib.optional config.dev.vscode.enable pkgs.vscode ++ (with pkgs; [
     docker-compose # Multi-container Docker orchestration
+    rust           # RUST lang
     gcc            # GNU C/C++ compiler
     gnumake        # Build automation tool
     pkg-config     # Library compile/link flag helper
@@ -13,8 +14,9 @@
     uv             # Fast Python package manager
     ruff           # Fast Python linter and formatter
     pre-commit     # Git hooks framework
-    dbeaver-bin    # Universal database GUI client
+    # dbeaver-bin    # Universal database GUI client
+    harlequin      # TUI client for databases
     postgresql     # PostgreSQL client tools (psql)
-    mistral-vibe   # Mistral AI client
+    # mistral-vibe   # Mistral AI client
   ]);
 }
