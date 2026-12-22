@@ -2,7 +2,6 @@
   "layer": "top",
   "position": "top",
   "modules-left": ["custom/logo", "clock", "custom/weather", "disk", "memory", "cpu", "temperature", "custom/powerDraw", "hyprland/window"],
-  "modules-center": ["hyprland/workspaces"],
   "modules-right": ["tray", "custom/mediaplayer", "custom/clipboard", "backlight", "idle_inhibitor", "custom/colorpicker", "bluetooth", "pulseaudio", "network", "battery", "custom/power"],
   "reload_style_on_change": true,
 
@@ -10,20 +9,6 @@
     "format": "",
     "tooltip": false
   },
-
-  "hyprland/workspaces": {
-	"format": "{icon}",
-	"format-icons": {
-		"1": "",
-		"2": "",
-		"3": "",
-		"active": "",
-		"default": ""
-	},
-       "persistent-workspaces": {
-         "*": [1, 2, 3]
-       }
-},
 
   "idle_inhibitor": {
     "format": "<span font='12'>{icon} </span>",

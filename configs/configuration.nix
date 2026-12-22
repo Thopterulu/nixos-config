@@ -70,11 +70,15 @@
     LC_TELEPHONE      = "fr_FR.UTF-8";
     LC_TIME           = "fr_FR.UTF-8";
   };
-  #console = {
-  #  font = "Lat2-Terminus16";
-  #  keyMap = "fr";
-  #  useXkbConfig = true; # use xkb.options in tty.
-  # };
+  # Console (virtual terminal) keymap. This is NOT covered by services.xserver.xkb:
+  # the VTs use the kernel keymap, which defaults to "us". tuigreet is a TUI running
+  # on a VT, so without this the greeter's password prompt is QWERTY even though the
+  # Hyprland session that follows is AZERTY.
+  #
+  # useXkbConfig derives the console keymap from the xkb settings below (fr / pc105 /
+  # caps:escape) instead of hardcoding a second layout — it sets console.keyMap itself,
+  # so don't also define keyMap here or the two definitions conflict.
+  console.useXkbConfig = true;
 
 
   # greetd display manager with tuigreet (TUI greeter)

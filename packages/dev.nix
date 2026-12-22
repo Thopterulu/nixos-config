@@ -6,7 +6,11 @@
 
   config.home.packages = lib.optional config.dev.vscode.enable pkgs.vscode ++ (with pkgs; [
     docker-compose # Multi-container Docker orchestration
-    rust           # RUST lang
+    cargo          # Rust build tool / package manager
+    rustc          # Rust compiler
+    rust-analyzer  # LSP (for nixvim/VS Code)
+    clippy         # Linter
+    rustfmt        # Formatter
     gcc            # GNU C/C++ compiler
     gnumake        # Build automation tool
     pkg-config     # Library compile/link flag helper
