@@ -96,17 +96,27 @@
     settings = {
       default_session = {
         command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd start-hyprland"
+          + " --user thopter"
           + " --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
         user = "greeter";
       };
     };
   };
 
-  # Auto-login to user session after first boot (optional, comment out if not wanted)
-  services.greetd.settings.initial_session = {
-     command = "Hyprland";
-     user = "thopter";
-  };
+  # DO NOT add services.greetd.settings.initial_session here. That is greetd's
+  # autologin: it launches the session immediately and the greeter never
+  # appears, so there is nothing to prefill. To land on the login form with the
+  # username already filled in, the knob is tuigreet's `--user thopter` above
+  # (`-u, --user USER  pre-fill username field`); the password is still
+  # required. `--remember` is the alternative, but it only prefills whoever
+  # logged in last rather than pinning the account.
+  #
+  # Removing initial_session also drops a second bug it carried: its command was
+  # a bare `Hyprland`, bypassing the start-hyprland wrapper that default_session
+  # uses, which is what put
+  #   WARN: Hyprland is being launched without start-hyprland.
+  #         This is highly advised against.
+  # at the top of every hyprland.log.
 
   # X11 support (kept minimal for XWayland compatibility)
   services.xserver = {
