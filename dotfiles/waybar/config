@@ -5,6 +5,16 @@
   "modules-right": ["tray", "custom/mediaplayer", "custom/clipboard", "backlight", "idle_inhibitor", "custom/colorpicker", "bluetooth", "pulseaudio", "network", "battery", "custom/power"],
   "reload_style_on_change": true,
 
+  // Stretch the left group across the gap so its background meets modules-right.
+  // This CANNOT be done in style.css: waybar 0.15 is GTK 3, and GTK 3 CSS has no
+  // flexbox — display/flex-grow/justify-content are not valid GTK properties and
+  // are dropped silently. Box packing is the only lever, and waybar exposes it
+  // here: bar.cpp does pack_start(left_, expand_left, expand_left).
+  // Dynamic, so it adapts to any monitor width (desktop and laptop differ) —
+  // unlike a min-width on .modules-left, which would need hardcoding per output.
+  // Modules inside the box stay left-aligned; only the box grows.
+  "expand-left": true,
+
   "custom/logo": {
     "format": "",
     "tooltip": false

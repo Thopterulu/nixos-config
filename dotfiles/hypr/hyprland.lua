@@ -39,13 +39,24 @@ local function strip_caps(cmd)
 end
 
 hl.on("hyprland.start", function()
-    -- Import env vars into systemd user manager + dbus, then explicitly
-    -- start graphical-session.target so unit-managed services
-    -- (xdg-desktop-portal-hyprland, hyprshell, ...) can activate.
-    -- Redundant with start-hyprland but harmless if it does the same.
+    -- Import env vars into systemd user manager + dbus, then bring up
+    -- graphical-session.target so unit-managed services (hypridle, ...) can
+    -- activate.
+    --
+    -- It MUST be nixos-fake-graphical-session.target here, not
+    -- graphical-session.target. The latter is declared RefuseManualStart=yes,
+    -- so `systemctl --user start graphical-session.target` always failed with
+    -- "Operation refused, unit may be requested by dependency only" and the
+    -- target stayed dead for the whole session. NixOS ships the fake target
+    -- (BindsTo=graphical-session.target) exactly for compositors that aren't
+    -- launched from a systemd user unit — starting it pulls the real one up.
+    --
+    -- The import-environment above must stay BEFORE this: hypridle.service
+    -- carries ConditionEnvironment=WAYLAND_DISPLAY and is silently skipped if
+    -- the variable isn't in the user manager's environment yet.
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
-    hl.exec_cmd("systemctl --user start graphical-session.target")
+    hl.exec_cmd("systemctl --user start nixos-fake-graphical-session.target")
 
     -- User autostart script (dunst, hypridle, copyq, discord, wallpaper, ...).
     -- Wrapped to strip caps so discord/electron isn't broken by bwrap.
