@@ -16,6 +16,28 @@
       settings.flavour = "mocha";
     };
 
+    globals = {
+      mapleader = " ";
+      maplocalleader = " ";
+    };
+
+    keymaps = [
+      {
+        key = "<leader>up";
+        action = "<cmd>Precognition toggle<cr>";
+        mode = "n";
+        options.desc = "Toggle precognition hints";
+        options.silent = true;
+      }
+      {
+        key = "<leader>uk";
+        action = "<cmd>ShowkeysToggle<cr>";
+        mode = "n";
+        options.desc = "Toggle on-screen keycast";
+        options.silent = true;
+      }
+    ];
+
     opts = {
       autoindent = true;
       smartindent = true;
@@ -145,6 +167,47 @@
         enable = true;
         extensions = {
           fzf-native.enable = true;
+        };
+        keymaps = {
+          "<leader>fg" = { action = "live_grep";                 options.desc = "Grep in project"; };
+          "<leader>fw" = { action = "grep_string";               options.desc = "Grep word under cursor"; };
+          "<leader>f/" = { action = "current_buffer_fuzzy_find"; options.desc = "Search in buffer"; };
+          "<leader>ff" = { action = "find_files";                options.desc = "Find files"; };
+          "<leader>fb" = { action = "buffers";                   options.desc = "Buffers"; };
+          "<leader>fr" = { action = "resume";                    options.desc = "Resume last picker"; };
+          "<leader>fd" = { action = "diagnostics";               options.desc = "Diagnostics"; };
+          "<leader>fk" = { action = "keymaps";                   options.desc = "Keymaps"; };
+        };
+      };
+
+      which-key = {
+        enable = true;
+        settings = {
+          delay = 200;
+          spec = [
+            { __unkeyed-1 = "<leader>f"; group = "Find/Grep"; icon = " "; }
+            { __unkeyed-1 = "<leader>c"; group = "Code"; }
+            { __unkeyed-1 = "<leader>r"; group = "Refactor"; }
+            { __unkeyed-1 = "<leader>u"; group = "UI toggles"; }
+          ];
+        };
+      };
+
+      # Learning aids: motion hints in the gutter, keycast overlay.
+      # Both toggleable via <leader>up / <leader>uk.
+      precognition = {
+        enable = true;
+        settings = {
+          startVisible = true;
+          showBlankVirtLine = false;
+        };
+      };
+      showkeys = {
+        enable = true;
+        settings = {
+          position = "bottom-center";
+          maxkeys = 5;
+          timeout = 3;
         };
       };
       gitsigns = {

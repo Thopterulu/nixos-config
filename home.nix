@@ -76,6 +76,7 @@
     # real debugging time chasing settings that were never loaded.
     ".config/hypr/hyprland.lua".source = ./dotfiles/hypr/hyprland.lua;
     ".config/hypr/hypridle.conf".source = ./dotfiles/hypr/hypridle.conf;
+    ".config/hypr/hyprlock.conf".source = ./dotfiles/hypr/hyprlock.conf;
     ".config/hypr/autostart.sh" = {
       source = ./dotfiles/hypr/autostart.sh;
       executable = true;

@@ -14,6 +14,33 @@
   #   enable = true;
   # };
 
+  # Screen saving / locking base.
+  #
+  # This MUST be the module, not just the `hyprlock` package. hyprlock
+  # authenticates through PAM and reads /etc/pam.d/hyprlock; with the package
+  # alone that file does not exist, NixOS's pam `other` fallback is pam_deny,
+  # and the only remaining path is hyprlock's `su` fallback. Since
+  # hypridle.conf already auto-locks at 10 minutes, that combination is a
+  # lockout waiting to happen — you get the lock screen and no accepted
+  # password.
+  #
+  # Enabling this also force-sets services.hypridle.enable, which runs hypridle
+  # as a systemd user service bound to graphical-session.target. That is why
+  # `hypridle &` was removed from dotfiles/hypr/autostart.sh: both together
+  # produce two daemons and every listener fires twice.
+  programs.hyprlock.enable = true;
+
+  # hypridle's unit PATH is the NixOS default (coreutils, findutils, grep, sed,
+  # systemd) plus hyprland/hyprlock/procps from the upstream module — and
+  # nothing else. The 5-minute dim listener in hypridle.conf shells out to
+  # brightnessctl, which is in neither list, so without this it fails with
+  # "command not found". `path` is a list option, so this appends.
+  #
+  # Nothing else needs adding: the `date` in hyprlock.conf's label resolves via
+  # the default coreutils (hyprlock inherits this PATH, being spawned as
+  # hypridle's lock_cmd child), and the clock uses the builtin $TIME anyway.
+  systemd.user.services.hypridle.path = [ pkgs.brightnessctl ];
+
   # Wayland environment variables for better compatibility
   environment.sessionVariables = {
     # NVIDIA Wayland support - fix flickering and performance
@@ -103,8 +130,9 @@
     nwg-displays         # GUI display configuration tool for Hyprland
     jq                   # JSON processor for waybar scripts
     hyprpicker           # Color picker for Wayland
-    hyprlock             # Screen locker for Hyprland
-    hypridle             # Idle daemon for Hyprland
+    # hyprlock and hypridle are installed by programs.hyprlock.enable above
+    # (which pulls in services.hypridle). Listing them here too would work but
+    # hides the fact that the module — not the package — is what wires up PAM.
     brightnessctl        # Screen brightness control
     awww                 # Wallpaper daemon with smooth transitions
     #hyprshell            # Hyprland alt tab launcher

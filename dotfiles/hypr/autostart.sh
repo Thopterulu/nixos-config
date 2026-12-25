@@ -9,8 +9,11 @@ streamcontroller -b &
 # Notification daemon
 dunst &
 
-# Idle daemon (auto-lock, screen dimming, DPMS)
-hypridle &
+# NOTE: hypridle is NOT started here. It runs as a systemd user service, pulled
+# in by programs.hyprlock.enable in configs/hyprland.nix and bound to
+# graphical-session.target (which hyprland.lua starts). Launching it here too
+# gives two daemons, so the screen dims twice and locks twice.
+#   status: systemctl --user status hypridle
 
 # Clipboard manager (copyq with tray icon)
 copyq &
