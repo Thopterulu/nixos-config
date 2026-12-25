@@ -103,10 +103,10 @@
   };
 
   # Auto-login to user session after first boot (optional, comment out if not wanted)
-  # services.greetd.settings.initial_session = {
-  #   command = "Hyprland";
-  #   user = "thopter";
-  # };
+  services.greetd.settings.initial_session = {
+     command = "Hyprland";
+     user = "thopter";
+  };
 
   # X11 support (kept minimal for XWayland compatibility)
   services.xserver = {
