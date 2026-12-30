@@ -160,7 +160,7 @@
     "format-critical": " {temperatureC}°C",
     "interval": 1,
     "critical-threshold": 80,
-    "on-click": "ghostty -e btop"
+    "on-click": "kitty btop"
   },
 
   "pulseaudio": {

@@ -2,7 +2,7 @@
 
 {
   home.packages = with pkgs; [
-    ghostty      # GPU-accelerated terminal emulator (Wayland-native)
+    kitty        # GPU-accelerated terminal emulator (config in dotfiles/kitty)
     pcmanfm      # Lightweight file manager
     rofi         # Application launcher / window switcher
     dunst        # Lightweight notification daemon

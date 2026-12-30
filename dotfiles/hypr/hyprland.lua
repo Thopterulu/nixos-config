@@ -23,7 +23,7 @@ hl.monitor({ output = "",                                                  mode 
 ---- MY PROGRAMS ----
 ---------------------
 
-local terminal    = "ghostty"
+local terminal    = "kitty"
 local fileManager = "pcmanfm"
 local menu        = "rofi -show drun"
 
@@ -147,7 +147,8 @@ hl.config({
         force_default_wallpaper = -1,
         disable_hyprland_logo   = false,
         enable_swallow          = false,
-        swallow_regex           = "^(Alacritty|com\\.mitchellh\\.ghostty|foot)$",
+        -- kitty reports app_id/WM_CLASS "kitty" under both Wayland and XWayland.
+        swallow_regex           = "^(Alacritty|kitty|foot)$",
         -- VRR mode: 0=off, 1=always-on, 2=fullscreen+video content (gaming-safe).
         -- INERT on this box: the Nvidia proprietary driver implements the CRTC
         -- VRR_ENABLED property but never exposes the `vrr_capable` *connector*

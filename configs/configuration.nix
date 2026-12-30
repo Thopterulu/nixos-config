@@ -324,6 +324,7 @@
     jetbrains-mono
     noto-fonts-color-emoji
     nerd-fonts.jetbrains-mono
+    nerd-fonts.sauce-code-pro  # font_family in dotfiles/kitty/kitty.conf
     font-awesome
   ];
   nix.gc = {

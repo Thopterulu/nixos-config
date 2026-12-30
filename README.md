@@ -39,7 +39,7 @@ The flake has three layers:
    nix run home-manager -- switch --flake ~/nixos-config#thopter
    ```
 
-   This gives you all work packages and dotfiles from `home.nix` — zsh, neovim, ghostty, git config, fzf, zoxide, GTK theme, devops tools, etc.
+   This gives you all work packages and dotfiles from `home.nix` — zsh, neovim, kitty, git config, fzf, zoxide, GTK theme, devops tools, etc.
 
 ### What You Get: Portable vs NixOS Only
 
@@ -125,7 +125,7 @@ packages/
   dev.nix                       # Editors & dev tools (neovim, vscode, gcc, go...)
   devops.nix                    # DevOps (kubectl, terraform, ansible, helm...)
   office.nix                    # Office & productivity (obsidian, libreoffice, bruno...)
-  desktop.nix                   # Desktop apps (ghostty, rofi, pcmanfm, dunst...)
+  desktop.nix                   # Desktop apps (kitty, rofi, pcmanfm, dunst...)
   media.nix                     # Media (vlc, gimp, ffmpeg)
   audio.nix                     # Audio GUI (pavucontrol, helvum, easyeffects...)
   theming.nix                   # GTK themes & icons

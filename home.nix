@@ -5,7 +5,7 @@
 
   # Default terminal emulator (used by file managers, scripts, xdg-terminal-exec)
   home.sessionVariables = {
-    TERMINAL = "ghostty";
+    TERMINAL = "kitty";
   };
   imports = [
     ./configs/firefox.nix
@@ -65,7 +65,11 @@
     };
 
     # dotfiles config - link each subdirectory individually
-    ".config/ghostty".source = ./dotfiles/ghostty;
+    # kitty: file-by-file (not the whole dir) so kitty can still write
+    # main.kitty-session into ~/.config/kitty — see startup_session in
+    # kitty.conf. Same arrangement as hosts/work-debian.nix.
+    ".config/kitty/kitty.conf".source = ./dotfiles/kitty/kitty.conf;
+    ".config/kitty/GruvBox_DarkHard.conf".source = ./dotfiles/kitty/GruvBox_DarkHard.conf;
     ".config/dunst".source = ./dotfiles/dunst;
     ".config/flameshot".source = ./dotfiles/flameshot;
     # Hypr config - link files individually (not the whole dir) so runtime
