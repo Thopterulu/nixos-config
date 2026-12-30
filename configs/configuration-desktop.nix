@@ -66,12 +66,13 @@ in
   boot.kernelParams = [
     "mitigations=off"       # Disable CPU vulnerability mitigations for performance
     "vsyscall=emulate"      # Fix for old Windows games crashing
-    "quiet"                 # Suppress most boot messages
     "splash"                # Enable boot splash screen
   ];
-
-  # Suppress kernel log messages on console
-  boot.consoleLogLevel = 3;  # Only show errors and critical messages
+  # "quiet" and boot.consoleLogLevel moved to configuration.nix: the laptop
+  # needs them too (it was booting with loglevel=4 and no quiet, so warnings
+  # printed straight over the tuigreet prompt). consoleLogLevel in particular
+  # CANNOT be set in both files — it is a plain int option, and two definitions
+  # without mkDefault/mkForce are an eval error, not a merge.
 
   # System optimizations for consistent performance
   boot.kernel.sysctl = {

@@ -62,11 +62,22 @@ hl.on("hyprland.start", function()
     -- Wrapped to strip caps so discord/electron isn't broken by bwrap.
     hl.exec_cmd(strip_caps(os.getenv("HOME") .. "/.config/hypr/autostart.sh"))
 
-    -- Start waybar + hyprshell directly. The home.nix systemd units exist
-    -- but won't activate reliably if graphical-session.target setup races;
-    -- starting them imperatively here is the simplest robust path.
+    -- waybar has no systemd unit, so it is started here.
     hl.exec_cmd(strip_caps("waybar"))
-    hl.exec_cmd(strip_caps("hyprshell run"))
+
+    -- hyprshell is NOT started here. home.nix's `services.hyprshell` generates
+    -- hyprshell.service (WantedBy=graphical-session.target), and since the fake
+    -- target above actually raises graphical-session.target now, that unit runs.
+    --
+    -- hyprshell is single-instance — a second `hyprshell run` exits with
+    -- "Error: Daemon already running". With both launchers active it became a
+    -- race: whichever lost died, and when the unit lost it hit Restart=on-failure
+    -- and looped:
+    --   hyprshell.service: Failed with result 'exit-code'.
+    --   hyprshell.service: Scheduled restart job, restart counter is at 1.
+    -- The unit is the better owner (ordering + restart policy), so it owns it.
+    -- The old comment here claimed the units "won't activate reliably"; that was
+    -- true only because graphical-session.target was never up at all.
 end)
 
 

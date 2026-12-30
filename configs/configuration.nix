@@ -81,6 +81,18 @@
   console.useXkbConfig = true;
 
 
+  # Keep the console quiet so nothing paints over tuigreet. Shared, because
+  # both hosts use tuigreet on tty1 — this used to live in
+  # configuration-desktop.nix only, which is why the laptop booted with
+  # loglevel=4 and no quiet and sprayed warnings across the login prompt.
+  #
+  # This is the kernel-side half; useTextGreeter below is the systemd-side half.
+  # Both are needed: consoleLogLevel governs what printk writes to the VT,
+  # useTextGreeter governs whether the greeter owns and resets that VT.
+  boot.kernelParams = [ "quiet" ];
+  boot.consoleLogLevel = 3;      # KERN_ERR and above only
+  boot.initrd.verbose = false;   # drop the initrd's own stage-1 chatter
+
   # greetd display manager with tuigreet (TUI greeter)
   #
   # --sessions points tuigreet at the aggregated session directory that
@@ -93,6 +105,18 @@
   services.displayManager.enable = true;
   services.greetd = {
     enable = true;
+
+    # tuigreet is a TUI, and greetd needs telling — this is what stops boot
+    # messages painting over the login prompt. It defaults to false, so the
+    # greetd unit was left with TTYPath empty, TTYReset/TTYVTDisallocate off and
+    # StandardError=inherit, i.e. kernel/systemd output and tuigreet both
+    # writing to tty1 at once. Enabling it makes the module set:
+    #   StandardError   = journal          (upstream: "errors will spam on screen")
+    #   TTYPath         = /dev/tty1
+    #   TTYReset / TTYVHangup / TTYVTDisallocate = true
+    #                                      (upstream: "bootlogs will spam on screen")
+    # so the VT is cleared and owned by the greeter before it draws.
+    useTextGreeter = true;
     settings = {
       default_session = {
         command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd start-hyprland"
