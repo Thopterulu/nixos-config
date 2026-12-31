@@ -1,9 +1,20 @@
 { config, lib, pkgs, nixvim, ... }:
 
+let
+  # Obsidian vault, shared by every profile that imports this module.
+  obsidianVault = "Notes/event horizon";
+in
 {
     imports = [
     nixvim.homeModules.nixvim
     ];
+
+  # obsidian.nvim raises a hard error ("At least one workspace is required")
+  # when no workspace path exists on disk, and that error aborts the rest of
+  # init.lua — LSP, telescope, keymaps, everything after the setup call. This
+  # module is imported by `blop` too, where the vault isn't checked out, so
+  # make sure the directory always exists rather than risk a dead nvim.
+  home.file."${obsidianVault}/.keep".text = "";
 
   programs.nixvim = {
     enable = true;
@@ -35,6 +46,131 @@
         mode = "n";
         options.desc = "Toggle on-screen keycast";
         options.silent = true;
+      }
+
+      # Obsidian vault (~/Notes/event horizon). obsidian.nvim >= 3 exposes a
+      # single :Obsidian command with subcommands (legacy_commands = false).
+      {
+        key = "<leader>oo";
+        action = "<cmd>Obsidian quick_switch<cr>";
+        mode = "n";
+        options.desc = "Quick switch note";
+        options.silent = true;
+      }
+      {
+        key = "<leader>os";
+        action = "<cmd>Obsidian search<cr>";
+        mode = "n";
+        options.desc = "Grep in vault";
+        options.silent = true;
+      }
+      {
+        key = "<leader>on";
+        action = "<cmd>Obsidian new<cr>";
+        mode = "n";
+        options.desc = "New note";
+        options.silent = true;
+      }
+      {
+        key = "<leader>oT";
+        action = "<cmd>Obsidian new_from_template<cr>";
+        mode = "n";
+        options.desc = "New note from template";
+        options.silent = true;
+      }
+      {
+        key = "<leader>ot";
+        action = "<cmd>Obsidian template<cr>";
+        mode = "n";
+        options.desc = "Insert template here";
+        options.silent = true;
+      }
+      {
+        key = "<leader>od";
+        action = "<cmd>Obsidian today<cr>";
+        mode = "n";
+        options.desc = "Today's daily note";
+        options.silent = true;
+      }
+      {
+        key = "<leader>oD";
+        action = "<cmd>Obsidian dailies<cr>";
+        mode = "n";
+        options.desc = "Browse daily notes";
+        options.silent = true;
+      }
+      {
+        key = "<leader>ob";
+        action = "<cmd>Obsidian backlinks<cr>";
+        mode = "n";
+        options.desc = "Backlinks to this note";
+        options.silent = true;
+      }
+      {
+        key = "<leader>og";
+        action = "<cmd>Obsidian tags<cr>";
+        mode = "n";
+        options.desc = "Search tags";
+        options.silent = true;
+      }
+      {
+        key = "<leader>oc";
+        action = "<cmd>Obsidian toc<cr>";
+        mode = "n";
+        options.desc = "Table of contents";
+        options.silent = true;
+      }
+      {
+        key = "<leader>or";
+        action = "<cmd>Obsidian rename<cr>";
+        mode = "n";
+        options.desc = "Rename note (fix links)";
+        options.silent = true;
+      }
+      {
+        key = "<leader>op";
+        action = "<cmd>Obsidian paste_img<cr>";
+        mode = "n";
+        options.desc = "Paste image from clipboard";
+        options.silent = true;
+      }
+      {
+        key = "<leader>ox";
+        action = "<cmd>Obsidian toggle_checkbox<cr>";
+        mode = "n";
+        options.desc = "Toggle checkbox";
+        options.silent = true;
+      }
+      {
+        key = "<leader>oe";
+        action = "<cmd>Obsidian extract_note<cr>";
+        mode = "v";
+        options.desc = "Extract selection into new note";
+        options.silent = true;
+      }
+      {
+        key = "<leader>ol";
+        action = "<cmd>Obsidian link<cr>";
+        mode = "v";
+        options.desc = "Link selection to a note";
+        options.silent = true;
+      }
+    ];
+
+    # obsidian.nvim's UI (checkbox glyphs, [[link]] prettifying) needs conceal,
+    # but setting it globally would hide quotes in JSON/Nix buffers — so scope
+    # it to markdown only.
+    autoCmd = [
+      {
+        event = [ "FileType" ];
+        pattern = [ "markdown" ];
+        callback.__raw = ''
+          function()
+            vim.opt_local.conceallevel = 2
+            vim.opt_local.concealcursor = "nc"
+          end
+        '';
+        desc = "Enable conceal for obsidian.nvim UI";
       }
     ];
 
@@ -79,6 +215,47 @@
       };
       web-devicons.enable = true;
       diffview.enable = true;
+
+      # Obsidian vault editing from nvim. Workspace path must match the real
+      # vault on disk — the plugin only activates in buffers under it, so a
+      # typo here silently yields "no workspace" errors on every :Obsidian.
+      obsidian = {
+        enable = true;
+        settings = {
+          legacy_commands = false;  # only the :Obsidian <subcommand> form
+          workspaces = [
+            {
+              name = "event-horizon";
+              path = "~/${obsidianVault}";
+            }
+          ];
+          notes_subdir = "inventory";
+          new_notes_location = "notes_subdir";
+          link.style = "wiki";        # preferred_link_style is deprecated
+          frontmatter.enabled = true; # disable_frontmatter is deprecated
+
+          templates = {
+            folder = "_templates";
+            date_format = "%Y-%m-%d";
+            time_format = "%H:%M";
+          };
+          daily_notes = {
+            folder = "tasks";
+            date_format = "%Y-%m-%d";
+            alias_format = "%B %-d, %Y";
+          };
+          attachments.folder = "_img";  # img_folder is deprecated since 3.18
+
+          picker.name = "telescope.nvim";
+          completion = {
+            nvim_cmp = true;
+            min_chars = 2;
+          };
+          ui.enable = true;
+          # External URLs already go through vim.ui.open by default;
+          # follow_url_func is deprecated, so don't set it.
+        };
+      };
       helm.enable = true;  # helm filetype detection (for helm_ls)
 
       treesitter = {
@@ -189,6 +366,7 @@
             { __unkeyed-1 = "<leader>c"; group = "Code"; }
             { __unkeyed-1 = "<leader>r"; group = "Refactor"; }
             { __unkeyed-1 = "<leader>u"; group = "UI toggles"; }
+            { __unkeyed-1 = "<leader>o"; group = "Obsidian"; icon = "󰠮 "; }
           ];
         };
       };

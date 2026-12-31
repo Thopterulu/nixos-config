@@ -91,7 +91,8 @@
   # useTextGreeter governs whether the greeter owns and resets that VT.
   boot.kernelParams = [ "quiet" ];
   boot.consoleLogLevel = 3;      # KERN_ERR and above only
-  boot.initrd.verbose = false;   # drop the initrd's own stage-1 chatter
+  # (boot.initrd.verbose is gone since 26.11 — scripted stage 1 was removed;
+  # systemd stage 1 takes its verbosity from the "quiet" kernel param above.)
 
   # greetd display manager with tuigreet (TUI greeter)
   #
@@ -254,7 +255,9 @@
   # package in systemPackages, so don't also list it in home.packages.
   services.mullvad-vpn = {
     enable = true;
-    package = pkgs.mullvad-vpn;  # default is pkgs.mullvad (CLI only); this adds the GUI
+    # Since 26.11 pkgs.mullvad-vpn no longer carries the daemon, so `package`
+    # must stay at its default (pkgs.mullvad); gui.enable pulls in the GUI.
+    gui.enable = true;
   };
 
   # Periodic SSD TRIM (weekly fstrim timer)
@@ -283,10 +286,10 @@
 
   # Cap journald so logs don't quietly fill /var. 1G is plenty for postmortems
   # without becoming a multi-GB blackhole.
-  services.journald.extraConfig = ''
-    SystemMaxUse=1G
-    SystemMaxFileSize=128M
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "1G";
+    SystemMaxFileSize = "128M";
+  };
 
   # Build mandb index so `man -k <kw>`, `apropos`, and tldr lookups work.
   documentation.man.cache.enable = true;
