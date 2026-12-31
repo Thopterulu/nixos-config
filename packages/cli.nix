@@ -28,5 +28,6 @@
     rfc            # RFC document reader
     openssl        # Cryptography toolkit
     dnsutils       # DNS lookup tools (dig, nslookup, host)
+    yazi           # term file explorer
   ];
 }
