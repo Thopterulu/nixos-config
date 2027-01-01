@@ -266,8 +266,22 @@
   # LVFS firmware updates (`fwupdmgr refresh && fwupdmgr update`)
   services.fwupd.enable = true;
 
-  # SMART disk-health monitoring; logs to journald, autodetects drives
-  services.smartd.enable = true;
+  # SMART disk-health monitoring; logs to journald, autodetects drives.
+  # Alerts go to terminals (wall) and to the desktop (dunst) via systembus-notify.
+  services.smartd = {
+    enable = true;
+    notifications = {
+      wall.enable = true;
+      systembus-notify.enable = true;
+    };
+    # -a: full monitoring. -i 184: the Seagate data HDD logged 2 End-to-End errors
+    # long ago; attribute 184 never resets, so it reports "Failed" on every boot.
+    # Still watch its raw value by hand (udisks/smartctl) in case it grows.
+    # -s: short self-test nightly at 02:00, long test Sundays at 04:00.
+    # -n standby,q: don't spin up a sleeping disk just to poll it.
+    defaults.autodetected = "-a -i 184 -o on -S on -n standby,q -s (S/../.././02|L/../../7/04)";
+  };
+  services.systembus-notify.enable = true;
 
   # OOM protection — kill the worst slice before the kernel locks the box up.
   # System slice covers misbehaving services; user slice covers user-session runaways.
