@@ -65,6 +65,18 @@ hl.on("hyprland.start", function()
     -- waybar has no systemd unit, so it is started here.
     hl.exec_cmd(strip_caps("waybar"))
 
+    -- Discord: placed on workspace 2 by the "discord" window rule below. An
+    -- exec rule ({ workspace = ... }) does NOT work for it: Electron maps its
+    -- main window from a child process, so the PID-scoped rule never matches.
+    hl.exec_cmd(strip_caps("discord"))
+
+    -- Always land on workspace 1, whatever the host. The workspace rules pin
+    -- 1/2 to the desktop's Samsung/Dell; on any machine without those screens
+    -- (laptop, new hardware) the built-in output otherwise opens on the first
+    -- free id (3). Focusing 1 pulls it onto the current monitor there, and on
+    -- the desktop it simply focuses the Samsung.
+    hl.dispatch(hl.dsp.focus({ workspace = 1 }))
+
     -- hyprshell is NOT started here. home.nix's `services.hyprshell` generates
     -- hyprshell.service (WantedBy=graphical-session.target), and since the fake
     -- target above actually raises graphical-session.target now, that unit runs.
@@ -283,16 +295,16 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
--- AZERTY top-row digit keys via raw keycodes.
--- Only 2 workspaces: one per active monitor (Samsung=1, Dell=2).
-local wsKeycodes = { [1] = 10, [2] = 11 }
-for ws, code in pairs(wsKeycodes) do
+-- AZERTY top-row digit keys via raw keycodes (layout-independent):
+-- & é " ' ( - è _ ç à  =  keycodes 10..19  =  workspaces 1..10.
+for ws = 1, 10 do
+    local code = ws + 9
     hl.bind(mainMod .. " + code:" .. code,           hl.dsp.focus({ workspace = ws }))
     hl.bind(mainMod .. " + SHIFT + code:" .. code,   hl.dsp.window.move({ workspace = ws }))
 end
 
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind(mainMod .. " + ALT + S",   hl.dsp.window.move({ workspace = "special:magic" }))
 
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
@@ -321,6 +333,12 @@ hl.workspace_rule({ workspace = "1", persistent = true, monitor = "desc:Samsung 
 hl.workspace_rule({ workspace = "2", persistent = true, monitor = "desc:Dell Inc. DELL G2722HS C3WW7P3" })
 -- hl.workspace_rule({ workspace = "3", persistent = true, monitor = "desc:JMG JMGO 0x00000001" })
 
+-- "silent" keeps focus where it is, so login still lands on workspace 1.
+hl.window_rule({
+    name  = "discord",
+    match = { class = "^(discord)$" },
+    workspace = "2 silent",
+})
 
 -----------------------------
 ---- GAMING WINDOW RULES ----

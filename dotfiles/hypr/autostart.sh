@@ -22,8 +22,9 @@ copyq &
 # NetworkManager applet (WiFi tray icon, needs waybar's tray)
 nm-applet --indicator &
 
-# Discord on workspace 3
-hyprctl dispatch exec "[workspace 2] discord" &
+# Discord is launched from hyprland.lua (hyprland.start) and placed on
+# workspace 2 by a window rule there. The old `hyprctl dispatch exec
+# "[workspace 2] discord"` form errors under the Lua config.
 
 # Set random wallpaper
 $HOME/.config/hypr/scripts/wallpaper.sh &
